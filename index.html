@@ -121,6 +121,7 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyHbl4DmAfwXvayLOIGf_q0-uPVzm-CkC4PmdihkYmyA_odYWjScr8YIm3WttDcGE962A/exec";
     const tk = new URLSearchParams(location.search).get("tk") || "";
 
+    // Fallback lokal bila tab FAQ di Google Sheet kosong / belum terisi
     const FAQ = {
       common: [
         { q: "1. Daya Utama / MCB Trip", a: "Cek tegangan suplai masuk, pastikan tidak ada hubung singkat pada coil/PSU sebelum menaikkan MCB." },
@@ -269,7 +270,11 @@
           statusEl.textContent = `Masa free service (> 1 tahun) berakhir pada ${s.expired_at} — konsultasi tetap bisa melalui WhatsApp.`;
         }
 
-        const items = [...FAQ.common, ...(FAQ[s.type_code] || [])];
+        const sheetFaq = Array.isArray(s.faq) ? s.faq : [];
+        const items = sheetFaq.length
+          ? sheetFaq
+          : [...FAQ.common, ...(FAQ[s.type_code] || [])];
+
         faqList.innerHTML = items.map(
           it => `<div class="faq"><strong>${it.q}</strong><p>${it.a}</p></div>`
         ).join("");
