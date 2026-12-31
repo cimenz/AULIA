@@ -5,45 +5,117 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>FAQ &amp; Support Mesin</title>
   <style>
-    body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
-    .wrap{max-width:720px;margin:0 auto;padding:18px}
-    .card{background:#1e293b;border-radius:12px;padding:16px;margin-bottom:12px}
-    .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#334155;font-size:12px}
-    .faq{border-top:1px solid #334155;padding:10px 0}
-    .faq:first-child{border-top:0;padding-top:0}
-    .faq p{margin:4px 0 0;color:#cbd5e1;font-size:14px;line-height:1.45}
-    .doc-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-    .doc-link{display:block;text-decoration:none;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:11px 12px;border-radius:9px;font-size:14px;font-weight:600}
-    .doc-link:hover{border-color:#22c55e}
-    .doc-muted{font-size:13px;color:#94a3b8;line-height:1.45;margin-top:6px}
-    button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;background:#22c55e;color:#052e16}
-    button:disabled{opacity:.6;cursor:not-allowed}
-    .msg{margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.45;word-break:break-word}
+    :root{
+      --bg:#0b1220;
+      --card:#131c2e;
+      --card-2:#0f172a;
+      --line:#24324d;
+      --text:#e2e8f0;
+      --muted:#94a3b8;
+      --accent:#22c55e;
+      --accent-ink:#052e16;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:radial-gradient(circle at top,#172542 0%,var(--bg) 55%);
+      color:var(--text);
+      padding-bottom:96px;
+    }
+    .wrap{max-width:740px;margin:0 auto;padding:18px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+      margin-bottom:14px;
+      box-shadow:0 10px 30px rgba(0,0,0,.22);
+    }
+    .top-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:5px 12px;border-radius:999px;
+      background:#1e293b;border:1px solid #334155;
+      font-size:12px;font-weight:700;color:#cbd5e1;
+    }
+    .tier{
+      font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+      background:rgba(34,197,94,.14);color:#86efac;border:1px solid rgba(34,197,94,.3);
+    }
+    h2{margin:10px 0 4px;font-size:21px;letter-spacing:-.01em}
+    .sub{font-size:13px;color:var(--muted);line-height:1.45}
+    .faq{border-top:1px solid var(--line);padding:12px 0}
+    .faq:first-child{border-top:0;padding-top:2px}
+    .faq strong{display:block;font-size:14.5px;color:#f8fafc}
+    .faq p{margin:5px 0 0;color:#cbd5e1;font-size:13.8px;line-height:1.5}
+
+    .sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .sec-title{margin:0;font-size:15px;font-weight:700;color:#f8fafc}
+    .sec-note{font-size:12px;color:var(--muted)}
+    .doc-grid{display:grid;grid-template-columns:1fr;gap:8px}
+    .doc-link{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      text-decoration:none;background:var(--card-2);border:1px solid var(--line);
+      color:var(--text);padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;
+      transition:border-color .15s,transform .15s;
+    }
+    .doc-link:hover{border-color:var(--accent);transform:translateY(-1px)}
+    .doc-arrow{color:var(--accent);font-weight:800}
+
+    .toast{
+      min-height:20px;font-size:13px;color:#cbd5e1;line-height:1.45;word-break:break-word;
+    }
+
+    /* Floating WhatsApp Button di pojok kanan bawah */
+    .wa-fab{
+      position:fixed;right:20px;bottom:20px;z-index:50;
+      width:58px;height:58px;border-radius:999px;border:0;cursor:pointer;
+      background:var(--accent);color:var(--accent-ink);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 12px 28px rgba(34,197,94,.35);
+      transition:transform .15s,opacity .15s;
+    }
+    .wa-fab:hover:not(:disabled){transform:scale(1.06)}
+    .wa-fab:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+    .wa-fab svg{width:28px;height:28px;fill:currentColor}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <span class="badge" id="unitBadge">Memuat unit...</span>
-      <h2 style="margin:8px 0 4px;">FAQ &amp; Pengecekan Cepat</h2>
-      <div id="statusText" style="font-size:13px;color:#94a3b8;">Memeriksa barcode mesin...</div>
+      <div class="top-row">
+        <span class="badge" id="unitBadge">Memuat unit...</span>
+        <span class="tier" id="tierBadge" style="display:none;"></span>
+      </div>
+      <h2>FAQ &amp; Pengecekan Cepat</h2>
+      <div id="statusText" class="sub">Memeriksa barcode mesin...</div>
     </div>
 
     <div class="card">
-      <div id="faqList">Memuat panduan...</div>
+      <div id="faqList" class="sub">Memuat panduan...</div>
     </div>
 
+    <!-- Card lampiran di bagian bawah: otomatis hidden kalau doc_access FALSE / kosong -->
     <div class="card" id="docsCard" style="display:none;">
-      <h3 style="margin:0 0 4px;font-size:16px;">Lampiran Teknis</h3>
-      <div id="docsInfo" class="doc-muted"></div>
-      <div id="docsList" class="doc-list"></div>
+      <div class="sec-head">
+        <h3 class="sec-title">Lampiran Teknis</h3>
+        <span id="docsNote" class="sec-note"></span>
+      </div>
+      <div id="docsList" class="doc-grid"></div>
     </div>
 
-    <div class="card">
-      <button id="btnWa" disabled>Masih Bermasalah? Contact Me (WhatsApp)</button>
-      <div id="msg" class="msg"></div>
+    <div class="card" id="toastCard" style="display:none;">
+      <div id="msg" class="toast"></div>
     </div>
   </div>
+
+  <!-- Tombol WA ikon saja di pojok kanan bawah -->
+  <button class="wa-fab" id="btnWa" disabled title="WhatsApp Support" aria-label="WhatsApp Support">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.54 1.74 6.52L3 29l6.67-1.72A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm6.62 18.23c-.28.78-1.62 1.5-2.23 1.59-.57.08-1.31.12-2.12-.14-.49-.16-1.12-.36-1.92-.71-3.38-1.46-5.59-4.88-5.76-5.11-.17-.23-1.38-1.84-1.38-3.51 0-1.67.87-2.49 1.18-2.83.31-.34.68-.42.9-.42.23 0 .45.01.65.02.21.01.49-.08.77.59.28.68.96 2.35 1.05 2.52.08.17.14.37.03.6-.11.23-.17.37-.34.57-.17.2-.36.45-.51.6-.17.17-.35.36-.15.7.2.34.89 1.47 1.91 2.38 1.31 1.17 2.42 1.53 2.76 1.7.34.17.54.14.74-.08.2-.23.85-.99 1.08-1.33.23-.34.45-.28.76-.17.31.11 1.98.93 2.32 1.1.34.17.57.25.65.39.08.14.08.82-.2 1.6z"/>
+    </svg>
+  </button>
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyHbl4DmAfwXvayLOIGf_q0-uPVzm-CkC4PmdihkYmyA_odYWjScr8YIm3WttDcGE962A/exec";
@@ -78,6 +150,13 @@
         { q: "4. Uncoiler Macet / Inverter Alarm", a: "Catat kode alarm inverter, sinyal potensiometer/sensor loop kendali kecepatan, dan brake release." }
       ]
     };
+
+    function showToast(text) {
+      const card = document.getElementById("toastCard");
+      const msg = document.getElementById("msg");
+      msg.textContent = text;
+      card.style.display = text ? "block" : "none";
+    }
 
     function callGas(payload) {
       return new Promise((resolve, reject) => {
@@ -115,37 +194,29 @@
       });
     }
 
-    function renderAttachments(s, msg) {
+    function renderAttachments(s) {
       const card = document.getElementById("docsCard");
-      const info = document.getElementById("docsInfo");
+      const note = document.getElementById("docsNote");
       const list = document.getElementById("docsList");
-      const items = Array.isArray(s.attachments) ? s.attachments : [];
+      const items = (Array.isArray(s.attachments) ? s.attachments : []).filter(it => it && it.url);
 
-      if (!items.length && !s.doc_access) {
+      if (!s.doc_access || !items.length) {
         card.style.display = "none";
+        list.innerHTML = "";
         return;
       }
 
       card.style.display = "block";
+      note.textContent = s.doc_note || `${items.length} file`;
       list.innerHTML = "";
-
-      if (!s.doc_access) {
-        info.textContent =
-          `Lampiran (${items.length} link) masih terkunci. Hubungi support via WhatsApp untuk approval, lalu scan ulang barcode.`;
-        return;
-      }
-
-      info.textContent = s.doc_note
-        ? `Akses lampiran aktif (${s.doc_note}).`
-        : "Akses lampiran aktif untuk unit ini.";
 
       items.forEach(att => {
         const a = document.createElement("a");
         a.className = "doc-link";
-        a.textContent = `${att.index}. ${att.label}`;
-        a.href = att.url || "#";
+        a.href = att.url;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
+        a.innerHTML = `<span>${att.index}. ${att.label}</span><span class="doc-arrow">↗</span>`;
         a.addEventListener("click", async (ev) => {
           ev.preventDefault();
           try {
@@ -153,10 +224,10 @@
             if (res && res.ok && res.url) {
               window.open(res.url, "_blank", "noopener,noreferrer");
             } else {
-              msg.textContent = "Lampiran belum dapat dibuka (" + ((res && res.error) || "LOCKED") + ").";
+              showToast("Lampiran terkunci atau tidak tersedia.");
             }
           } catch (err) {
-            msg.textContent = "Gagal mencatat akses lampiran: " + err.message;
+            showToast("Gagal membuka lampiran: " + err.message);
           }
         });
         list.appendChild(a);
@@ -165,10 +236,10 @@
 
     async function init() {
       const badge = document.getElementById("unitBadge");
+      const tierBadge = document.getElementById("tierBadge");
       const statusEl = document.getElementById("statusText");
       const faqList = document.getElementById("faqList");
       const btnWa = document.getElementById("btnWa");
-      const msg = document.getElementById("msg");
 
       if (!tk) {
         badge.textContent = "QR Tidak Lengkap";
@@ -187,6 +258,9 @@
         }
 
         badge.textContent = `${s.unit_id} • ${s.type_code}`;
+        tierBadge.textContent = s.billing_tier;
+        tierBadge.style.display = "inline-flex";
+
         if (s.billing_tier === "FREE_ACTIVE") {
           statusEl.textContent = `Garansi / Free Service aktif s/d ${s.valid_until}`;
         } else if (s.billing_tier === "PAID_ACTIVE") {
@@ -200,24 +274,24 @@
           it => `<div class="faq"><strong>${it.q}</strong><p>${it.a}</p></div>`
         ).join("");
 
-        renderAttachments(s, msg);
+        renderAttachments(s);
 
         btnWa.disabled = false;
         btnWa.onclick = async () => {
           btnWa.disabled = true;
-          msg.textContent = "Menyiapkan tiket WhatsApp...";
+          showToast("Menyiapkan tiket WhatsApp...");
           try {
             const c = await callGas({ action: "claim", tk });
             if (c && c.ok && c.wa_url) {
-              msg.textContent = `Tiket ${c.ticket} (${c.billing_tier}) siap. Mengalihkan ke WhatsApp...`;
+              showToast(`Tiket ${c.ticket} (${c.billing_tier}) siap. Membuka WhatsApp...`);
               location.href = c.wa_url;
             } else if (c && c.ok) {
-              msg.textContent = `Tiket ${c.ticket} (${c.billing_tier}) tercatat. Nomor WA support belum diatur di server.`;
+              showToast(`Tiket ${c.ticket} (${c.billing_tier}) tercatat. Nomor WA belum diatur.`);
             } else {
-              msg.textContent = "Gagal membuat tiket (" + ((c && c.error) || "ERR") + ").";
+              showToast("Gagal membuat tiket (" + ((c && c.error) || "ERR") + ").");
             }
           } catch (err) {
-            msg.textContent = "Gagal memproses klaim: " + err.message;
+            showToast("Gagal memproses klaim: " + err.message);
           } finally {
             btnWa.disabled = false;
           }
