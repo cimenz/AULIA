@@ -12,6 +12,10 @@
     .faq{border-top:1px solid #334155;padding:10px 0}
     .faq:first-child{border-top:0;padding-top:0}
     .faq p{margin:4px 0 0;color:#cbd5e1;font-size:14px;line-height:1.45}
+    .doc-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .doc-link{display:block;text-decoration:none;background:#0f172a;border:1px solid #334155;color:#e2e8f0;padding:11px 12px;border-radius:9px;font-size:14px;font-weight:600}
+    .doc-link:hover{border-color:#22c55e}
+    .doc-muted{font-size:13px;color:#94a3b8;line-height:1.45;margin-top:6px}
     button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;background:#22c55e;color:#052e16}
     button:disabled{opacity:.6;cursor:not-allowed}
     .msg{margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.45;word-break:break-word}
@@ -27,6 +31,12 @@
 
     <div class="card">
       <div id="faqList">Memuat panduan...</div>
+    </div>
+
+    <div class="card" id="docsCard" style="display:none;">
+      <h3 style="margin:0 0 4px;font-size:16px;">Lampiran Teknis</h3>
+      <div id="docsInfo" class="doc-muted"></div>
+      <div id="docsList" class="doc-list"></div>
     </div>
 
     <div class="card">
@@ -94,12 +104,62 @@
           tk: payload.tk || "",
           callback: cbName
         });
+        if (payload.doc_id) qs.set("doc_id", payload.doc_id);
+
         script.src = `${GAS_URL}?${qs.toString()}`;
         script.onerror = () => {
           cleanup();
           reject(new Error("LOAD_SCRIPT_FAILED"));
         };
         document.body.appendChild(script);
+      });
+    }
+
+    function renderAttachments(s, msg) {
+      const card = document.getElementById("docsCard");
+      const info = document.getElementById("docsInfo");
+      const list = document.getElementById("docsList");
+      const items = Array.isArray(s.attachments) ? s.attachments : [];
+
+      if (!items.length && !s.doc_access) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      list.innerHTML = "";
+
+      if (!s.doc_access) {
+        info.textContent =
+          `Lampiran (${items.length} link) masih terkunci. Hubungi support via WhatsApp untuk approval, lalu scan ulang barcode.`;
+        return;
+      }
+
+      info.textContent = s.doc_note
+        ? `Akses lampiran aktif (${s.doc_note}).`
+        : "Akses lampiran aktif untuk unit ini.";
+
+      items.forEach(att => {
+        const a = document.createElement("a");
+        a.className = "doc-link";
+        a.textContent = `${att.index}. ${att.label}`;
+        a.href = att.url || "#";
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          try {
+            const res = await callGas({ action: "doc_open", tk, doc_id: att.id });
+            if (res && res.ok && res.url) {
+              window.open(res.url, "_blank", "noopener,noreferrer");
+            } else {
+              msg.textContent = "Lampiran belum dapat dibuka (" + ((res && res.error) || "LOCKED") + ").";
+            }
+          } catch (err) {
+            msg.textContent = "Gagal mencatat akses lampiran: " + err.message;
+          }
+        });
+        list.appendChild(a);
       });
     }
 
@@ -139,6 +199,8 @@
         faqList.innerHTML = items.map(
           it => `<div class="faq"><strong>${it.q}</strong><p>${it.a}</p></div>`
         ).join("");
+
+        renderAttachments(s, msg);
 
         btnWa.disabled = false;
         btnWa.onclick = async () => {
