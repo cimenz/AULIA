@@ -14,7 +14,7 @@
     .faq p{margin:4px 0 0;color:#cbd5e1;font-size:14px;line-height:1.45}
     button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;background:#22c55e;color:#052e16}
     button:disabled{opacity:.6;cursor:not-allowed}
-    .msg{margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.45}
+    .msg{margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.45;word-break:break-word}
   </style>
 </head>
 <body>
@@ -65,17 +65,42 @@
         { q: "4. Uncoiler Macet / Tidak Berputar", a: "Periksa release rem (brake), kontaktor putar maju/mundur, dan pengunci mandrel coil." }
       ],
       UNC_INV: [
-        { q: "4. Uncoiler Macet / Inverter Alarm", a: "Cek kode alarm inverter, sinyal potensiometer/sensor loop kendali kecepatan, dan brake release." }
+        { q: "4. Uncoiler Macet / Inverter Alarm", a: "Catat kode alarm inverter, sinyal potensiometer/sensor loop kendali kecepatan, dan brake release." }
       ]
     };
 
-    async function callGas(payload) {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+    function callGas(payload) {
+      return new Promise((resolve, reject) => {
+        const cbName = "auliaCb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error("TIMEOUT_GAS"));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        const qs = new URLSearchParams({
+          action: payload.action || "session",
+          tk: payload.tk || "",
+          callback: cbName
+        });
+        script.src = `${GAS_URL}?${qs.toString()}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("LOAD_SCRIPT_FAILED"));
+        };
+        document.body.appendChild(script);
       });
-      return res.json();
     }
 
     async function init() {
@@ -94,9 +119,9 @@
 
       try {
         const s = await callGas({ action: "session", tk });
-        if (!s.ok || !s.allowed) {
+        if (!s || !s.ok || !s.allowed) {
           badge.textContent = "Akses Nonaktif";
-          statusEl.textContent = "Token mesin tidak valid atau dinonaktifkan.";
+          statusEl.textContent = "Token tidak valid / nonaktif (" + ((s && s.error) || "DENIED") + ").";
           faqList.innerHTML = "";
           return;
         }
@@ -121,22 +146,24 @@
           msg.textContent = "Menyiapkan tiket WhatsApp...";
           try {
             const c = await callGas({ action: "claim", tk });
-            if (c.ok && c.wa_url) {
+            if (c && c.ok && c.wa_url) {
               msg.textContent = `Tiket ${c.ticket} (${c.billing_tier}) siap. Mengalihkan ke WhatsApp...`;
               location.href = c.wa_url;
-            } else if (c.ok) {
+            } else if (c && c.ok) {
               msg.textContent = `Tiket ${c.ticket} (${c.billing_tier}) tercatat. Nomor WA support belum diatur di server.`;
             } else {
-              msg.textContent = "Gagal membuat tiket.";
+              msg.textContent = "Gagal membuat tiket (" + ((c && c.error) || "ERR") + ").";
             }
           } catch (err) {
-            msg.textContent = "Koneksi bermasalah saat menghubungi server.";
+            msg.textContent = "Gagal memproses klaim: " + err.message;
           } finally {
             btnWa.disabled = false;
           }
         };
       } catch (e) {
-        statusEl.textContent = "Gagal memuat data mesin. Periksa koneksi internet.";
+        badge.textContent = "Error";
+        statusEl.textContent = "Gagal memuat data mesin: " + e.message;
+        faqList.innerHTML = "";
       }
     }
 
