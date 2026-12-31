@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FAQ &amp; Support Mesin</title>
+  <style>
+    body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}
+    .wrap{max-width:720px;margin:0 auto;padding:18px}
+    .card{background:#1e293b;border-radius:12px;padding:16px;margin-bottom:12px}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#334155;font-size:12px}
+    .faq{border-top:1px solid #334155;padding:10px 0}
+    .faq:first-child{border-top:0;padding-top:0}
+    .faq p{margin:4px 0 0;color:#cbd5e1;font-size:14px;line-height:1.45}
+    button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;background:#22c55e;color:#052e16}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .msg{margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.45}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge" id="unitBadge">Memuat unit...</span>
+      <h2 style="margin:8px 0 4px;">FAQ &amp; Pengecekan Cepat</h2>
+      <div id="statusText" style="font-size:13px;color:#94a3b8;">Memeriksa barcode mesin...</div>
+    </div>
+
+    <div class="card">
+      <div id="faqList">Memuat panduan...</div>
+    </div>
+
+    <div class="card">
+      <button id="btnWa" disabled>Masih Bermasalah? Contact Me (WhatsApp)</button>
+      <div id="msg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyHbl4DmAfwXvayLOIGf_q0-uPVzm-CkC4PmdihkYmyA_odYWjScr8YIm3WttDcGE962A/exec";
+    const tk = new URLSearchParams(location.search).get("tk") || "";
+
+    const FAQ = {
+      common: [
+        { q: "1. Daya Utama / MCB Trip", a: "Cek tegangan suplai masuk, pastikan tidak ada hubung singkat pada coil/PSU sebelum menaikkan MCB." },
+        { q: "2. Suplai 24V DC Drop", a: "Ukur tegangan 24V & 0V. Jika drop saat mesin jalan, lepas beban sensor/katup satu per satu untuk melokalisir." },
+        { q: "3. Emergency Stop / Safety Interlock", a: "Pastikan semua tombol E-Stop sudah ditarik (release), pintu pengaman tertutup, dan tombol reset ditekan." }
+      ],
+      RF_LS_NOINV: [
+        { q: "4. Limit Switch Tidak Terbaca", a: "Periksa posisi tuas/sensor limit switch, kabel putus, dan indikator input pada PLC." },
+        { q: "5. Motor Tidak Jalan (Tanpa Inverter)", a: "Cek kontaktor utama, tegangan coil, dan tombol reset pada thermal overload relay." }
+      ],
+      RF_LS_INV: [
+        { q: "4. Limit Switch Tidak Terbaca", a: "Periksa jarak aktuator ke limit switch, kabel sinyal, dan lampu indikator input PLC." },
+        { q: "5. Inverter Trip / Tidak Running", a: "Catat kode alarm di layar inverter, pastikan perintah RUN dan referensi frekuensi masuk." }
+      ],
+      RF_ENC_NOINV: [
+        { q: "4. Panjang Potong / Hitungan Encoder Meleset", a: "Cek kopling shaft encoder (jangan selip), kabel shield/grounding, dan input High-Speed Counter." },
+        { q: "5. Motor Tidak Jalan (Tanpa Inverter)", a: "Cek kontaktor utama, interlock start, dan thermal overload relay." }
+      ],
+      RF_ENC_INV: [
+        { q: "4. Panjang Potong / Hitungan Encoder Meleset", a: "Cek kopling shaft encoder, grounding shield kabel, dan pembacaan pulsa di PLC." },
+        { q: "5. Inverter Trip / Fault", a: "Catat kode fault pada keypad inverter, cek arus motor, dan sinyal perintah RUN/frekuensi." }
+      ],
+      UNC_NOINV: [
+        { q: "4. Uncoiler Macet / Tidak Berputar", a: "Periksa release rem (brake), kontaktor putar maju/mundur, dan pengunci mandrel coil." }
+      ],
+      UNC_INV: [
+        { q: "4. Uncoiler Macet / Inverter Alarm", a: "Cek kode alarm inverter, sinyal potensiometer/sensor loop kendali kecepatan, dan brake release." }
+      ]
+    };
+
+    async function callGas(payload) {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function init() {
+      const badge = document.getElementById("unitBadge");
+      const statusEl = document.getElementById("statusText");
+      const faqList = document.getElementById("faqList");
+      const btnWa = document.getElementById("btnWa");
+      const msg = document.getElementById("msg");
+
+      if (!tk) {
+        badge.textContent = "QR Tidak Lengkap";
+        statusEl.textContent = "Token mesin tidak ditemukan pada link barcode.";
+        faqList.innerHTML = "";
+        return;
+      }
+
+      try {
+        const s = await callGas({ action: "session", tk });
+        if (!s.ok || !s.allowed) {
+          badge.textContent = "Akses Nonaktif";
+          statusEl.textContent = "Token mesin tidak valid atau dinonaktifkan.";
+          faqList.innerHTML = "";
+          return;
+        }
+
+        badge.textContent = `${s.unit_id} • ${s.type_code}`;
+        if (s.billing_tier === "FREE_ACTIVE") {
+          statusEl.textContent = `Garansi / Free Service aktif s/d ${s.valid_until}`;
+        } else if (s.billing_tier === "PAID_ACTIVE") {
+          statusEl.textContent = `Layanan Support aktif s/d ${s.valid_until}`;
+        } else {
+          statusEl.textContent = `Masa free service (> 1 tahun) berakhir pada ${s.expired_at} — konsultasi tetap bisa melalui WhatsApp.`;
+        }
+
+        const items = [...FAQ.common, ...(FAQ[s.type_code] || [])];
+        faqList.innerHTML = items.map(
+          it => `<div class="faq"><strong>${it.q}</strong><p>${it.a}</p></div>`
+        ).join("");
+
+        btnWa.disabled = false;
+        btnWa.onclick = async () => {
+          btnWa.disabled = true;
+          msg.textContent = "Menyiapkan tiket WhatsApp...";
+          try {
+            const c = await callGas({ action: "claim", tk });
+            if (c.ok && c.wa_url) {
+              msg.textContent = `Tiket ${c.ticket} (${c.billing_tier}) siap. Mengalihkan ke WhatsApp...`;
+              location.href = c.wa_url;
+            } else if (c.ok) {
+              msg.textContent = `Tiket ${c.ticket} (${c.billing_tier}) tercatat. Nomor WA support belum diatur di server.`;
+            } else {
+              msg.textContent = "Gagal membuat tiket.";
+            }
+          } catch (err) {
+            msg.textContent = "Koneksi bermasalah saat menghubungi server.";
+          } finally {
+            btnWa.disabled = false;
+          }
+        };
+      } catch (e) {
+        statusEl.textContent = "Gagal memuat data mesin. Periksa koneksi internet.";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
