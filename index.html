@@ -1,7 +1,4 @@
-const LOGO_URL = "https://saptian.ricaksono.workers.dev/logo-saya.png"; // ganti sesuai lokasi upload kamu
-
-function renderSupportHtml(escapeHtml) {
-  return `<!doctype html>
+<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
@@ -9,88 +6,224 @@ function renderSupportHtml(escapeHtml) {
   <title>AULIA • Portal Support Mesin</title>
   <style>
     :root {
-      --bg: #07121e; --card: #0e1e30; --card2: #13283f; --line: #234263;
-      --txt: #f1f5f9; --mut: #94a3b8; --acc: #10b981; --sky: #38bdf8;
+      --bg: #07121e;
+      --card: #0e1e30;
+      --card2: #13283f;
+      --line: #234263;
+      --txt: #f1f5f9;
+      --mut: #94a3b8;
+      --acc: #10b981;
+      --sky: #38bdf8;
+      --err: #f87171;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; padding: 16px 14px 96px; color: var(--txt);
+      margin: 0;
+      padding: 16px 14px 96px;
+      color: var(--txt);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at 15% 0%, rgba(56,189,248,.16), transparent 45%),
-                  radial-gradient(circle at 90% 10%, rgba(16,185,129,.14), transparent 45%), var(--bg);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56,189,248,.16), transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(16,185,129,.14), transparent 45%),
+        var(--bg);
+      min-height: 100vh;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
+
     .brand-bar {
-      display: flex; align-items: center; gap: 12px; padding: 14px;
-      border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
       margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
     }
     .brand-logo {
-      width: 48px; height: 48px; border-radius: 12px; object-fit: contain;
-      background: #fff; padding: 4px; flex: 0 0 auto;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      flex: 0 0 auto;
+      display: block;
+      box-shadow: 0 6px 16px rgba(13, 71, 161, 0.35);
     }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 12px; color: var(--mut); margin-top: 2px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .chip {
-      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-      background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.3);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56,189,248,.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56,189,248,.3);
     }
-    .chip.ok { background: rgba(16,185,129,.16); color: #6ee7b7; border-color: rgba(16,185,129,.35); }
-    .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      padding: 14px; margin-bottom: 12px;
+    .chip.ok {
+      background: rgba(16,185,129,.16);
+      color: #6ee7b7;
+      border-color: rgba(16,185,129,.35);
     }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .sec-head h2 { margin: 0; font-size: 15px; }
-    .btn-mini {
-      background: var(--card2); color: #cbd5e1; border: 1px solid var(--line);
-      border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    .chip.warn {
+      background: rgba(248,113,113,.16);
+      color: #fca5a5;
+      border-color: rgba(248,113,113,.35);
     }
 
-    /* FAQ Accordion */
-    .faq-item { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; overflow: hidden; background: rgba(7,18,30,.55); }
-    .faq-q {
-      width: 100%; text-align: left; background: none; border: 0; color: var(--txt);
-      padding: 12px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.2);
     }
-    .faq-q .chev { color: var(--sky); transition: transform .2s ease; font-size: 14px; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .sec-head h2 { margin: 0; font-size: 15px; }
+    .btn-mini {
+      background: var(--card2);
+      color: #cbd5e1;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini:hover { border-color: var(--sky); color: #fff; }
+
+    /* FAQ Accordion */
+    .faq-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: rgba(7,18,30,.58);
+    }
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: 0;
+      color: var(--txt);
+      padding: 12px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .faq-q .chev { color: var(--sky); transition: transform .2s ease; font-size: 14px; flex: 0 0 auto; }
     .faq-item.open .faq-q .chev { transform: rotate(180deg); }
     .faq-a {
-      display: none; padding: 0 13px 13px; font-size: 13px; line-height: 1.55; color: #cbd5e1;
-      border-top: 1px dashed rgba(148,163,184,.2);
+      display: none;
+      padding: 0 13px 13px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      border-top: 1px dashed rgba(148,163,184,.22);
     }
     .faq-item.open .faq-a { display: block; padding-top: 10px; }
 
     /* Lampiran Accordion + Preview */
-    .doc-item { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; background: rgba(7,18,30,.55); overflow: hidden; }
-    .doc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+    .doc-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: rgba(7,18,30,.58);
+      overflow: hidden;
+    }
+    .doc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      flex-wrap: wrap;
+    }
     .doc-title { font-size: 13px; font-weight: 700; }
-    .doc-actions { display: flex; gap: 6px; }
+    .doc-actions { display: flex; gap: 6px; align-items: center; }
     .doc-link {
-      text-decoration: none; font-size: 11px; font-weight: 700; padding: 6px 9px;
-      border-radius: 8px; background: var(--card2); color: #7dd3fc; border: 1px solid var(--line);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(16,185,129,.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,.35);
     }
     .doc-preview { display: none; padding: 0 12px 12px; }
     .doc-item.open .doc-preview { display: block; }
-    .doc-preview iframe { width: 100%; height: 340px; border: 0; border-radius: 10px; background: #fff; }
+    .doc-preview iframe {
+      width: 100%;
+      height: 360px;
+      border: 0;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .state-msg { font-size: 13px; color: var(--mut); padding: 8px 2px; }
+    .state-msg.err { color: var(--err); font-weight: 600; }
 
     .wa-fab {
-      position: fixed; right: 16px; bottom: 16px; z-index: 50;
-      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
-      background: #16a34a; color: #fff; font-weight: 800; font-size: 13px;
-      padding: 12px 16px; border-radius: 999px; box-shadow: 0 10px 24px rgba(0,0,0,.35);
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.35);
     }
+    .wa-fab.disabled { opacity: 0.55; pointer-events: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="brand-bar">
-      <img class="brand-logo" src="${LOGO_URL}" alt="Logo" onerror="this.style.display='none'" />
+      <svg class="brand-logo" viewBox="0 0 128 128" width="48" height="48" role="img" aria-label="Logo Cimenz">
+        <defs>
+          <linearGradient id="cimenzBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1d6ff2"/>
+            <stop offset="100%" stop-color="#0d47a1"/>
+          </linearGradient>
+          <linearGradient id="boltGrad" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0%" stop-color="#ffe047"/>
+            <stop offset="100%" stop-color="#f5b700"/>
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#cimenzBg)"/>
+        <path d="M92 40A38 38 0 1 0 92 88" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+        <rect x="86" y="79" width="22" height="18" rx="5" transform="rotate(-35 97 88)" fill="#ffffff"/>
+        <line x1="101" y1="76" x2="113" y2="68" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+        <line x1="107" y1="85" x2="119" y2="77" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+        <polygon points="71,38 44,68 61,68 54,90 84,59 66,59" fill="url(#boltGrad)"/>
+      </svg>
       <div>
-        <div style="font-weight:800;font-size:15px;">Portal Support Mesin</div>
+        <div class="brand-title">Portal Support Mesin</div>
+        <div id="warrantyText" class="brand-sub">Memeriksa status unit &amp; garansi...</div>
         <div class="chips">
-          <span id="unitChip" class="chip">Memuat...</span>
-          <span id="tierChip" class="chip ok">-</span>
+          <span id="unitChip" class="chip">UNIT: -</span>
+          <span id="tierChip" class="chip ok">CHECKING</span>
         </div>
       </div>
     </div>
@@ -100,7 +233,7 @@ function renderSupportHtml(escapeHtml) {
         <h2>FAQ &amp; Pengecekan Cepat</h2>
         <button class="btn-mini" type="button" onclick="toggleAllFaq()">Buka / Tutup Semua</button>
       </div>
-      <div id="faqList"></div>
+      <div id="faqList" class="state-msg">Memuat daftar FAQ...</div>
     </div>
 
     <div class="card">
@@ -108,16 +241,27 @@ function renderSupportHtml(escapeHtml) {
         <h2>Lampiran Teknis</h2>
         <span id="docCount" class="chip">0 file</span>
       </div>
-      <div id="docList"></div>
+      <div id="docList" class="state-msg">Memuat lampiran...</div>
     </div>
   </div>
 
-  <a id="waBtn" class="wa-fab" href="#" target="_blank" rel="noopener">WA Support</a>
+  <a id="waBtn" class="wa-fab disabled" href="https://wa.me/" target="_blank" rel="noopener">WA Support</a>
 
   <script>
-    const GAS_URL = window.__GAS_URL__ || ""; // isi dari Worker kamu
-    const TK = new URLSearchParams(location.search).get("tk") || "";
+    // Ganti dengan URL /exec Apps Script kamu (boleh juga lewat query ?gas=... saat tes)
+    const params = new URLSearchParams(location.search);
+    const GAS_URL = (params.get("gas") || "https://script.google.com/macros/s/GANTI_DEPLOYMENT_ID/exec").trim();
+    const TK = (params.get("tk") || "").trim();
     let allOpen = false;
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function toggleAllFaq() {
       allOpen = !allOpen;
@@ -126,45 +270,63 @@ function renderSupportHtml(escapeHtml) {
 
     function renderFaq(items) {
       const box = document.getElementById("faqList");
+      box.className = "";
       box.innerHTML = "";
-      (items || []).forEach((it, i) => {
+      if (!Array.isArray(items) || !items.length) {
+        box.className = "state-msg";
+        box.textContent = "Belum ada FAQ untuk tipe unit ini.";
+        return;
+      }
+      items.forEach((it, idx) => {
         const el = document.createElement("div");
-        el.className = "faq-item" + (i === 0 ? " open" : "");
-        el.innerHTML = \`
-          <button class="faq-q" type="button">
-            <span>\${it.q}</span><span class="chev">▾</span>
-          </button>
-          <div class="faq-a">\${it.a}</div>
-        \`;
+        el.className = "faq-item" + (idx === 0 ? " open" : "");
+        el.innerHTML =
+          '<button class="faq-q" type="button">' +
+            '<span>' + esc(it.q) + '</span><span class="chev">▾</span>' +
+          '</button>' +
+          '<div class="faq-a">' + esc(it.a) + '</div>';
         el.querySelector(".faq-q").onclick = () => el.classList.toggle("open");
         box.appendChild(el);
       });
     }
 
-    function renderDocs(items) {
+    function renderDocs(items, docAccess) {
       const box = document.getElementById("docList");
-      document.getElementById("docCount").textContent = (items?.length || 0) + " file";
+      const countEl = document.getElementById("docCount");
+      const list = Array.isArray(items) ? items : [];
+      countEl.textContent = list.length + " file";
+      box.className = "";
       box.innerHTML = "";
-      (items || []).forEach((it, i) => {
+
+      if (!list.length) {
+        box.className = "state-msg";
+        box.textContent = docAccess ? "Belum ada lampiran PDF." : "Lampiran terkunci untuk unit ini.";
+        return;
+      }
+
+      list.forEach((it, idx) => {
         const el = document.createElement("div");
         el.className = "doc-item";
-        el.innerHTML = \`
-          <div class="doc-top">
-            <div class="doc-title">\${i + 1}. \${it.label}</div>
-            <div class="doc-actions">
-              \${it.url ? \`<button class="btn-mini" type="button" data-prev>Preview</button>
-                <a class="doc-link" href="\${it.url}" target="_blank" rel="noopener">Buka ↗</a>\` : '<span class="chip">Terkunci</span>'}
-            </div>
-          </div>
-          <div class="doc-preview"></div>
-        \`;
+        const hasUrl = Boolean(it.url);
+        el.innerHTML =
+          '<div class="doc-top">' +
+            '<div class="doc-title">' + (idx + 1) + '. ' + esc(it.label || ("Lampiran " + (idx + 1))) + '</div>' +
+            '<div class="doc-actions">' +
+              (hasUrl
+                ? '<button class="btn-mini" type="button" data-prev>Preview</button>' +
+                  '<a class="doc-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Buka ↗</a>'
+                : '<span class="chip warn">Terkunci</span>') +
+            '</div>' +
+          '</div>' +
+          '<div class="doc-preview"></div>';
+
         const prevBtn = el.querySelector("[data-prev]");
-        if (prevBtn && it.url) {
+        if (prevBtn && hasUrl) {
           prevBtn.onclick = () => {
             const open = el.classList.toggle("open");
             const wrap = el.querySelector(".doc-preview");
             if (open && !wrap.innerHTML) {
-              wrap.innerHTML = \`<iframe src="\${it.url}" loading="lazy"></iframe>\`;
+              wrap.innerHTML = '<iframe src="' + esc(it.url) + '" loading="lazy"></iframe>';
             }
           };
         }
@@ -172,8 +334,68 @@ function renderSupportHtml(escapeHtml) {
       });
     }
 
-    // Panggil JSONP/fetch session dari Worker/Apps Script seperti biasa, lalu panggil renderFaq(d.faq) & renderDocs(d.attachments)
+    function applySessionData(d) {
+      const unitChip = document.getElementById("unitChip");
+      const tierChip = document.getElementById("tierChip");
+      const warrantyText = document.getElementById("warrantyText");
+      const waBtn = document.getElementById("waBtn");
+
+      if (!d || !d.ok) {
+        tierChip.textContent = (d && d.error) ? d.error : "INVALID";
+        tierChip.className = "chip warn";
+        warrantyText.textContent = "Scan QR pada unit mesin atau sertakan ?tk=... di URL.";
+        document.getElementById("faqList").className = "state-msg err";
+        document.getElementById("faqList").textContent = "Gagal memuat data: " + ((d && d.error) ? d.error : "UNKNOWN");
+        document.getElementById("docList").className = "state-msg";
+        document.getElementById("docList").textContent = "-";
+        return;
+      }
+
+      unitChip.textContent = (d.unit_id || "-") + " • " + (d.type_code || "-");
+      tierChip.textContent = d.billing_tier || "ACTIVE";
+      tierChip.className = "chip " + (d.allowed ? "ok" : "warn");
+
+      if (d.valid_until) {
+        warrantyText.textContent = "Garansi / Free Service aktif s/d " + d.valid_until;
+      } else if (d.expired_at) {
+        warrantyText.textContent = "Masa garansi berakhir pada " + d.expired_at;
+      } else {
+        warrantyText.textContent = d.doc_note || "Dokumentasi & pengecekan cepat unit";
+      }
+
+      renderFaq(d.faq);
+      renderDocs(d.attachments, d.doc_access);
+
+      const waHref = d.wa_url || ("https://wa.me/?text=" + encodeURIComponent("Halo Support, unit " + (d.unit_id || "") + " butuh bantuan."));
+      waBtn.href = waHref;
+      waBtn.classList.remove("disabled");
+    }
+
+    function loadSessionJsonp() {
+      if (!GAS_URL || GAS_URL.includes("GANTI_DEPLOYMENT_ID")) {
+        applySessionData({ ok: false, error: "MISSING_GAS_URL" });
+        return;
+      }
+      if (!TK) {
+        applySessionData({ ok: false, error: "MISSING_TOKEN" });
+        return;
+      }
+      const cbName = "auliaCb_" + Date.now();
+      const script = document.createElement("script");
+      window[cbName] = function(data) {
+        applySessionData(data);
+        try { delete window[cbName]; } catch (_) {}
+        script.remove();
+      };
+      script.src = GAS_URL + "?action=session&tk=" + encodeURIComponent(TK) + "&callback=" + cbName;
+      script.onerror = function() {
+        try { delete window[cbName]; } catch (_) {}
+        applySessionData({ ok: false, error: "JSONP_LOAD_FAILED" });
+      };
+      document.body.appendChild(script);
+    }
+
+    loadSessionJsonp();
   </script>
 </body>
-</html>`;
-}
+</html>
