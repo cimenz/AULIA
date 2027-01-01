@@ -2,216 +2,387 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AULIA • Portal Support Mesin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>Portal Mesin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07121e;
-      --card: #0e1e30;
-      --card2: #13283f;
-      --line: #234263;
-      --txt: #f1f5f9;
-      --mut: #94a3b8;
-      --sky: #38bdf8;
-      --err: #f87171;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-variant: #f8fafc;
+      --outline: #e2e8f0;
+      --outline-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #1565c0;
+      --primary-container: #e3f2fd;
+      --on-primary-container: #0d47a1;
+      --active-bg: #dcfce7;
+      --active-fg: #15803d;
+      --active-border: #86efac;
+      --inactive-bg: #fee2e2;
+      --inactive-fg: #b91c1c;
+      --inactive-border: #fca5a5;
+      --overdue-bg: #fef3c7;
+      --overdue-fg: #b45309;
+      --overdue-border: #fcd34d;
+      --wa-green: #25d366;
+      --wa-green-dark: #1ebe5d;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
       padding: 16px 14px 96px;
-      color: var(--txt);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text-primary);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 0%, rgba(56,189,248,.16), transparent 45%),
-        radial-gradient(circle at 90% 10%, rgba(16,185,129,.14), transparent 45%),
+        radial-gradient(circle at 12% 0%, rgba(25, 118, 210, 0.08), transparent 42%),
+        radial-gradient(circle at 90% 8%, rgba(37, 211, 102, 0.06), transparent 40%),
         var(--bg);
       min-height: 100vh;
+      line-height: 1.5;
     }
-    .wrap { max-width: 780px; margin: 0 auto; }
 
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Header Material Card - Centered Balanced */
     .brand-bar {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 14px;
-      border-radius: 16px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      margin-bottom: 12px;
-      box-shadow: 0 10px 24px rgba(0,0,0,.25);
-    }
-    .brand-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      flex: 0 0 auto;
-      display: block;
-      box-shadow: 0 6px 16px rgba(13, 71, 161, 0.35);
-    }
-    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
-    .brand-sub { font-size: 12px; color: var(--mut); margin-top: 2px; }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .chip {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56,189,248,.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56,189,248,.3);
-    }
-    .chip.active {
-      background: rgba(16,185,129,.20);
-      color: #6ee7b7;
-      border-color: rgba(16,185,129,.55);
-    }
-    .chip.inactive {
-      background: rgba(239,68,68,.20);
-      color: #fca5a5;
-      border-color: rgba(239,68,68,.55);
-    }
-    .chip.overdue {
-      background: rgba(245,158,11,.20);
-      color: #fcd34d;
-      border-color: rgba(245,158,11,.55);
+      justify-content: center;
+      gap: 16px;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
+    .brand-logo {
+      width: 64px;
+      height: 64px;
       border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 10px 24px rgba(0,0,0,.2);
+      flex: 0 0 auto;
+      display: block;
+      box-shadow: 0 8px 18px rgba(13, 71, 161, 0.22);
     }
+
+    .brand-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .chips {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid rgba(21, 101, 192, 0.2);
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--active-bg);
+      color: var(--active-fg);
+      border-color: var(--active-border);
+    }
+
+    .chip.inactive {
+      background: var(--inactive-bg);
+      color: var(--inactive-fg);
+      border-color: var(--inactive-border);
+    }
+
+    .chip.overdue {
+      background: var(--overdue-bg);
+      color: var(--overdue-fg);
+      border-color: var(--overdue-border);
+    }
+
+    /* Material Surface Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
     .sec-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .sec-head h2 { margin: 0; font-size: 15px; }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
     .btn-mini {
-      background: var(--card2);
-      color: #cbd5e1;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 6px 10px;
+      background: var(--surface-variant);
+      color: var(--primary);
+      border: 1px solid var(--outline-strong);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-family: inherit;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      flex: 0 0 auto;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn-mini:hover { border-color: var(--sky); color: #fff; }
 
-    .faq-item {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      overflow: hidden;
-      background: rgba(7,18,30,.58);
+    .btn-mini:hover, .btn-mini:active {
+      background: var(--primary-container);
+      border-color: var(--primary);
     }
+
+    /* FAQ Accordion */
+    .faq-item {
+      border: 1px solid var(--outline);
+      border-radius: 14px;
+      margin-bottom: 9px;
+      overflow: hidden;
+      background: var(--surface-variant);
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .faq-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .faq-item.open {
+      background: var(--surface);
+      border-color: #93c5fd;
+    }
+
     .faq-q {
       width: 100%;
       text-align: left;
       background: none;
       border: 0;
-      color: var(--txt);
-      padding: 12px 13px;
-      font-size: 13px;
+      color: var(--text-primary);
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      line-height: 1.4;
     }
-    .faq-q .chev { color: var(--sky); transition: transform .2s ease; font-size: 14px; flex: 0 0 auto; }
-    .faq-item.open .faq-q .chev { transform: rotate(180deg); }
+
+    .faq-q .chev {
+      color: var(--primary);
+      transition: transform 0.2s ease;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+
+    .faq-item.open .faq-q .chev {
+      transform: rotate(180deg);
+    }
+
     .faq-a {
       display: none;
-      padding: 0 13px 13px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #cbd5e1;
-      border-top: 1px dashed rgba(148,163,184,.22);
+      padding: 0 14px 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      border-top: 1px dashed var(--outline);
     }
-    .faq-item.open .faq-a { display: block; padding-top: 10px; }
 
+    .faq-item.open .faq-a {
+      display: block;
+      padding-top: 11px;
+    }
+
+    /* Lampiran Accordion + Preview */
     .doc-item {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      background: rgba(7,18,30,.58);
+      border: 1px solid var(--outline);
+      border-radius: 14px;
+      margin-bottom: 9px;
+      background: var(--surface-variant);
       overflow: hidden;
     }
+
+    .doc-item:last-child {
+      margin-bottom: 0;
+    }
+
     .doc-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
+      padding: 11px 13px;
       flex-wrap: wrap;
     }
-    .doc-title { font-size: 13px; font-weight: 700; }
-    .doc-actions { display: flex; gap: 6px; align-items: center; }
+
+    .doc-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .doc-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-left: auto;
+    }
+
     .doc-link {
       text-decoration: none;
       font-size: 11px;
       font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: rgba(16,185,129,.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(16,185,129,.35);
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--active-bg);
+      color: var(--active-fg);
+      border: 1px solid var(--active-border);
     }
-    .doc-preview { display: none; padding: 0 12px 12px; }
-    .doc-item.open .doc-preview { display: block; }
+
+    .doc-preview {
+      display: none;
+      padding: 0 12px 12px;
+    }
+
+    .doc-item.open .doc-preview {
+      display: block;
+    }
+
     .doc-preview iframe {
       width: 100%;
       height: 360px;
-      border: 0;
-      border-radius: 10px;
-      background: #fff;
+      border: 1px solid var(--outline);
+      border-radius: 12px;
+      background: #ffffff;
     }
 
-    .state-msg { font-size: 13px; color: var(--mut); padding: 8px 2px; }
-    .state-msg.err { color: var(--err); font-weight: 600; }
-
-    .ticket-toast {
-      margin-top: 8px;
-      font-size: 12px;
-      color: #6ee7b7;
-      display: none;
+    .state-msg {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 6px 2px;
     }
-    .ticket-toast.show { display: block; }
 
+    .state-msg.err {
+      color: var(--inactive-fg);
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Floating Action Button - Icon Only WA */
     .wa-fab {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      right: 18px;
+      bottom: 18px;
       z-index: 50;
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--wa-green);
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      border: 0;
-      background: #16a34a;
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 12px 18px;
-      border-radius: 999px;
+      justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0,0,0,.35);
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.42), 0 2px 6px rgba(15, 23, 42, 0.16);
+      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
     }
-    .wa-fab:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .wa-fab:hover:not(:disabled) {
+      background: var(--wa-green-dark);
+      transform: translateY(-2px);
+    }
+
+    .wa-fab:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .wa-fab:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .wa-fab.loading svg {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 380px) {
+      body { padding: 12px 10px 92px; }
+      .brand-bar { gap: 12px; padding: 14px 12px; }
+      .brand-logo { width: 56px; height: 56px; }
+      .brand-title { font-size: 18px; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="brand-bar">
-      <svg class="brand-logo" viewBox="0 0 128 128" width="48" height="48" role="img" aria-label="Logo Cimenz">
+      <svg class="brand-logo" viewBox="0 0 128 128" width="64" height="64" role="img" aria-label="Logo Portal Mesin">
         <defs>
           <linearGradient id="cimenzBg" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#1d6ff2"/>
@@ -229,38 +400,40 @@
         <line x1="107" y1="85" x2="119" y2="77" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
         <polygon points="71,38 44,68 61,68 54,90 84,59 66,59" fill="url(#boltGrad)"/>
       </svg>
-      <div>
-        <div class="brand-title">Portal Support Mesin</div>
-        <div id="warrantyText" class="brand-sub">Memeriksa status unit &amp; garansi...</div>
+      <div class="brand-info">
+        <div class="brand-title">Portal Mesin</div>
         <div class="chips">
           <span id="unitChip" class="chip">UNIT: -</span>
           <span id="tierChip" class="chip">CHECKING</span>
         </div>
-        <div id="ticketToast" class="ticket-toast"></div>
       </div>
     </div>
 
     <div class="card">
       <div class="sec-head">
-        <h2>FAQ &amp; Pengecekan Cepat</h2>
+        <h2>Pertanyaan yang sering ditanyakan</h2>
         <button class="btn-mini" type="button" onclick="toggleAllFaq()">Buka / Tutup Semua</button>
       </div>
-      <div id="faqList" class="state-msg">Memuat daftar FAQ...</div>
+      <div id="faqList" class="state-msg">Memuat daftar pertanyaan...</div>
     </div>
 
-    <div class="card">
+    <div id="docCard" class="card hidden">
       <div class="sec-head">
-        <h2>Lampiran Teknis</h2>
+        <h2>Lampiran</h2>
         <span id="docCount" class="chip">0 file</span>
       </div>
       <div id="docList" class="state-msg">Memuat lampiran...</div>
     </div>
   </div>
 
-  <button id="waBtn" class="wa-fab" type="button" disabled onclick="claimAndOpenWa()">WA Support</button>
+  <button id="waBtn" class="wa-fab" type="button" disabled onclick="claimAndOpenWa()" aria-label="Hubungi WhatsApp Support" title="WhatsApp Support">
+    <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">
+      <path d="M16.04 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3.13 29l6.78-1.78a12.76 12.76 0 0 0 6.13 1.56h.01c7.06 0 12.8-5.74 12.8-12.8 0-3.42-1.33-6.64-3.75-9.05A12.72 12.72 0 0 0 16.04 3.2zm0 23.42h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.02 1.05 1.07-3.92-.25-.4a10.58 10.58 0 0 1-1.62-5.64c0-5.86 4.77-10.63 10.63-10.63 2.84 0 5.51 1.11 7.51 3.11a10.56 10.56 0 0 1 3.11 7.52c0 5.86-4.77 10.62-10.63 10.62zm5.83-7.96c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.67.77.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/>
+    </svg>
+  </button>
 
   <script>
-    const FALLBACK_WA = "6285156590655"; // sesuai WA_NUMBER di Script Properties[span_9](start_span)[span_9](end_span)
+    const FALLBACK_WA = "6285156590655";
     const params = new URLSearchParams(location.search);
     const GAS_URL = (
       params.get("gas") ||
@@ -304,7 +477,7 @@
       box.innerHTML = "";
       if (!Array.isArray(items) || !items.length) {
         box.className = "state-msg";
-        box.textContent = "Belum ada FAQ untuk tipe unit ini.";
+        box.textContent = "Belum ada pertanyaan untuk tipe unit ini.";
         return;
       }
       items.forEach((it, idx) => {
@@ -321,45 +494,44 @@
     }
 
     function renderDocs(items, docAccess) {
+      const card = document.getElementById("docCard");
       const box = document.getElementById("docList");
       const countEl = document.getElementById("docCount");
       const list = Array.isArray(items) ? items : [];
-      countEl.textContent = list.length + " file";
-      box.className = "";
-      box.innerHTML = "";
+      const validDocs = docAccess ? list.filter(it => Boolean(it && it.url)) : [];
 
-      if (!list.length) {
-        box.className = "state-msg";
-        box.textContent = docAccess ? "Belum ada lampiran PDF." : "Lampiran terkunci untuk unit ini.";
+      if (!docAccess || !validDocs.length) {
+        card.classList.add("hidden");
+        box.innerHTML = "";
         return;
       }
 
-      list.forEach((it, idx) => {
+      card.classList.remove("hidden");
+      countEl.textContent = validDocs.length + " file";
+      box.className = "";
+      box.innerHTML = "";
+
+      validDocs.forEach((it, idx) => {
         const el = document.createElement("div");
         el.className = "doc-item";
-        const hasUrl = Boolean(it.url);
         el.innerHTML =
           '<div class="doc-top">' +
             '<div class="doc-title">' + (idx + 1) + '. ' + esc(it.label || ("Lampiran " + (idx + 1))) + '</div>' +
             '<div class="doc-actions">' +
-              (hasUrl
-                ? '<button class="btn-mini" type="button" data-prev>Preview</button>' +
-                  '<a class="doc-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Buka ↗</a>'
-                : '<span class="chip inactive">Terkunci</span>') +
+              '<button class="btn-mini" type="button" data-prev>Preview</button>' +
+              '<a class="doc-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Buka ↗</a>' +
             '</div>' +
           '</div>' +
           '<div class="doc-preview"></div>';
 
         const prevBtn = el.querySelector("[data-prev]");
-        if (prevBtn && hasUrl) {
-          prevBtn.onclick = () => {
-            const open = el.classList.toggle("open");
-            const wrap = el.querySelector(".doc-preview");
-            if (open && !wrap.innerHTML) {
-              wrap.innerHTML = '<iframe src="' + esc(it.url) + '" loading="lazy"></iframe>';
-            }
-          };
-        }
+        prevBtn.onclick = () => {
+          const open = el.classList.toggle("open");
+          const wrap = el.querySelector(".doc-preview");
+          if (open && !wrap.innerHTML) {
+            wrap.innerHTML = '<iframe src="' + esc(it.url) + '" loading="lazy"></iframe>';
+          }
+        };
         box.appendChild(el);
       });
     }
@@ -368,7 +540,6 @@
       sessionData = d;
       const unitChip = document.getElementById("unitChip");
       const tierChip = document.getElementById("tierChip");
-      const warrantyText = document.getElementById("warrantyText");
       const waBtn = document.getElementById("waBtn");
 
       const badge = mapWarrantyBadge(d);
@@ -376,24 +547,14 @@
       tierChip.className = badge.cls;
 
       if (!d || !d.ok) {
-        warrantyText.textContent = "Scan QR pada unit mesin atau sertakan ?tk=... di URL.";
         document.getElementById("faqList").className = "state-msg err";
         document.getElementById("faqList").textContent = "Gagal memuat data: " + ((d && d.error) ? d.error : "UNKNOWN");
-        document.getElementById("docList").className = "state-msg";
-        document.getElementById("docList").textContent = "-";
+        document.getElementById("docCard").classList.add("hidden");
         waBtn.disabled = false;
         return;
       }
 
       unitChip.textContent = (d.unit_id || "-") + " • " + (d.type_code || "-");
-      if (d.valid_until) {
-        warrantyText.textContent = "Garansi / Free Service aktif s/d " + d.valid_until;
-      } else if (d.expired_at) {
-        warrantyText.textContent = "Masa garansi berakhir pada " + d.expired_at;
-      } else {
-        warrantyText.textContent = d.doc_note || "Dokumentasi & pengecekan cepat unit";
-      }
-
       renderFaq(d.faq);
       renderDocs(d.attachments, d.doc_access);
       waBtn.disabled = false;
@@ -414,7 +575,6 @@
     function claimAndOpenWa() {
       if (claiming) return;
       const waBtn = document.getElementById("waBtn");
-      const toast = document.getElementById("ticketToast");
 
       if (!GAS_URL || !TK || !sessionData || !sessionData.ok) {
         window.open(buildFallbackWaUrl(""), "_blank", "noopener");
@@ -423,7 +583,7 @@
 
       claiming = true;
       waBtn.disabled = true;
-      waBtn.textContent = "Buat Tiket...";
+      waBtn.classList.add("loading");
 
       const cbName = "auliaClaim_" + Date.now();
       const script = document.createElement("script");
@@ -438,17 +598,13 @@
         script.remove();
         claiming = false;
         waBtn.disabled = false;
-        waBtn.textContent = "WA Support";
+        waBtn.classList.remove("loading");
       }
 
       window[cbName] = function(res) {
         cleanup();
         if (res && res.ok) {
           const ticket = res.ticket || "";
-          if (ticket) {
-            toast.textContent = "Tiket tercatat di Audit_Log: " + ticket;
-            toast.classList.add("show");
-          }
           const targetUrl = res.wa_url || buildFallbackWaUrl(ticket);
           window.open(targetUrl, "_blank", "noopener");
         } else {
