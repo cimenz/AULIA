@@ -12,7 +12,6 @@
       --line: #234263;
       --txt: #f1f5f9;
       --mut: #94a3b8;
-      --acc: #10b981;
       --sky: #38bdf8;
       --err: #f87171;
     }
@@ -55,21 +54,26 @@
     .chip {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: rgba(56,189,248,.14);
       color: #7dd3fc;
       border: 1px solid rgba(56,189,248,.3);
     }
-    .chip.ok {
-      background: rgba(16,185,129,.16);
+    .chip.active {
+      background: rgba(16,185,129,.20);
       color: #6ee7b7;
-      border-color: rgba(16,185,129,.35);
+      border-color: rgba(16,185,129,.55);
     }
-    .chip.warn {
-      background: rgba(248,113,113,.16);
+    .chip.inactive {
+      background: rgba(239,68,68,.20);
       color: #fca5a5;
-      border-color: rgba(248,113,113,.35);
+      border-color: rgba(239,68,68,.55);
+    }
+    .chip.overdue {
+      background: rgba(245,158,11,.20);
+      color: #fcd34d;
+      border-color: rgba(245,158,11,.55);
     }
 
     .card {
@@ -101,7 +105,6 @@
     }
     .btn-mini:hover { border-color: var(--sky); color: #fff; }
 
-    /* FAQ Accordion */
     .faq-item {
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -136,7 +139,6 @@
     }
     .faq-item.open .faq-a { display: block; padding-top: 10px; }
 
-    /* Lampiran Accordion + Preview */
     .doc-item {
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -177,6 +179,14 @@
     .state-msg { font-size: 13px; color: var(--mut); padding: 8px 2px; }
     .state-msg.err { color: var(--err); font-weight: 600; }
 
+    .ticket-toast {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #6ee7b7;
+      display: none;
+    }
+    .ticket-toast.show { display: block; }
+
     .wa-fab {
       position: fixed;
       right: 16px;
@@ -185,16 +195,17 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      text-decoration: none;
+      border: 0;
       background: #16a34a;
       color: #fff;
       font-weight: 800;
       font-size: 13px;
-      padding: 12px 16px;
+      padding: 12px 18px;
       border-radius: 999px;
+      cursor: pointer;
       box-shadow: 0 10px 24px rgba(0,0,0,.35);
     }
-    .wa-fab.disabled { opacity: 0.55; pointer-events: none; }
+    .wa-fab:disabled { opacity: 0.55; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -223,8 +234,9 @@
         <div id="warrantyText" class="brand-sub">Memeriksa status unit &amp; garansi...</div>
         <div class="chips">
           <span id="unitChip" class="chip">UNIT: -</span>
-          <span id="tierChip" class="chip ok">CHECKING</span>
+          <span id="tierChip" class="chip">CHECKING</span>
         </div>
+        <div id="ticketToast" class="ticket-toast"></div>
       </div>
     </div>
 
@@ -245,14 +257,20 @@
     </div>
   </div>
 
-  <a id="waBtn" class="wa-fab disabled" href="https://wa.me/" target="_blank" rel="noopener">WA Support</a>
+  <button id="waBtn" class="wa-fab" type="button" disabled onclick="claimAndOpenWa()">WA Support</button>
 
   <script>
-    // Ganti dengan URL /exec Apps Script kamu (boleh juga lewat query ?gas=... saat tes)
+    const FALLBACK_WA = "6285156590655"; // sesuai WA_NUMBER di Script Properties[span_9](start_span)[span_9](end_span)
     const params = new URLSearchParams(location.search);
-    const GAS_URL = (params.get("gas") || "https://script.google.com/macros/s/AKfycbxZJMR9RvUnNNvjVM1BifrCzU6WbUTWc45ZUrbnV9uqow35_WM4_-VMolr1DA5XipR9_A/exec").trim();
+    const GAS_URL = (
+      params.get("gas") ||
+      "https://script.google.com/macros/s/AKfycbxZJMR9RvUnNNvjVM1BifrCzU6WbUTWc45ZUrbnV9uqow35_WM4_-VMolr1DA5XipR9_A/exec"
+    ).trim();
     const TK = (params.get("tk") || "").trim();
+
     let allOpen = false;
+    let sessionData = null;
+    let claiming = false;
 
     function esc(s) {
       return String(s || "")
@@ -261,6 +279,18 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function mapWarrantyBadge(d) {
+      if (!d || !d.ok) return { label: "Inactive", cls: "chip inactive" };
+      const tier = String(d.billing_tier || "").toUpperCase();
+      if (!d.allowed || tier === "INACTIVE" || tier === "LOCKED_OVERRIDE") {
+        return { label: "Inactive", cls: "chip inactive" };
+      }
+      if (tier === "OVERDUE_1Y") {
+        return { label: "Inactive", cls: "chip overdue" };
+      }
+      return { label: "Active", cls: "chip active" };
     }
 
     function toggleAllFaq() {
@@ -315,7 +345,7 @@
               (hasUrl
                 ? '<button class="btn-mini" type="button" data-prev>Preview</button>' +
                   '<a class="doc-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">Buka ↗</a>'
-                : '<span class="chip warn">Terkunci</span>') +
+                : '<span class="chip inactive">Terkunci</span>') +
             '</div>' +
           '</div>' +
           '<div class="doc-preview"></div>';
@@ -335,26 +365,27 @@
     }
 
     function applySessionData(d) {
+      sessionData = d;
       const unitChip = document.getElementById("unitChip");
       const tierChip = document.getElementById("tierChip");
       const warrantyText = document.getElementById("warrantyText");
       const waBtn = document.getElementById("waBtn");
 
+      const badge = mapWarrantyBadge(d);
+      tierChip.textContent = badge.label;
+      tierChip.className = badge.cls;
+
       if (!d || !d.ok) {
-        tierChip.textContent = (d && d.error) ? d.error : "INVALID";
-        tierChip.className = "chip warn";
         warrantyText.textContent = "Scan QR pada unit mesin atau sertakan ?tk=... di URL.";
         document.getElementById("faqList").className = "state-msg err";
         document.getElementById("faqList").textContent = "Gagal memuat data: " + ((d && d.error) ? d.error : "UNKNOWN");
         document.getElementById("docList").className = "state-msg";
         document.getElementById("docList").textContent = "-";
+        waBtn.disabled = false;
         return;
       }
 
       unitChip.textContent = (d.unit_id || "-") + " • " + (d.type_code || "-");
-      tierChip.textContent = d.billing_tier || "ACTIVE";
-      tierChip.className = "chip " + (d.allowed ? "ok" : "warn");
-
       if (d.valid_until) {
         warrantyText.textContent = "Garansi / Free Service aktif s/d " + d.valid_until;
       } else if (d.expired_at) {
@@ -365,19 +396,77 @@
 
       renderFaq(d.faq);
       renderDocs(d.attachments, d.doc_access);
+      waBtn.disabled = false;
+    }
 
-      const waHref = d.wa_url || ("https://wa.me/?text=" + encodeURIComponent("Halo Support, unit " + (d.unit_id || "") + " butuh bantuan."));
-      waBtn.href = waHref;
-      waBtn.classList.remove("disabled");
+    function buildFallbackWaUrl(ticket) {
+      const unitId = (sessionData && sessionData.unit_id) ? sessionData.unit_id : "-";
+      const typeCode = (sessionData && sessionData.type_code) ? sessionData.type_code : "-";
+      const lines = [
+        "Halo Support, saya butuh bantuan mesin:",
+        "• Unit: " + unitId + " (" + typeCode + ")",
+        ticket ? "• Tiket: " + ticket : "",
+        "• Kendala: "
+      ].filter(Boolean);
+      return "https://wa.me/" + FALLBACK_WA + "?text=" + encodeURIComponent(lines.join("\n"));
+    }
+
+    function claimAndOpenWa() {
+      if (claiming) return;
+      const waBtn = document.getElementById("waBtn");
+      const toast = document.getElementById("ticketToast");
+
+      if (!GAS_URL || !TK || !sessionData || !sessionData.ok) {
+        window.open(buildFallbackWaUrl(""), "_blank", "noopener");
+        return;
+      }
+
+      claiming = true;
+      waBtn.disabled = true;
+      waBtn.textContent = "Buat Tiket...";
+
+      const cbName = "auliaClaim_" + Date.now();
+      const script = document.createElement("script");
+      const timer = setTimeout(() => {
+        cleanup();
+        window.open(buildFallbackWaUrl(""), "_blank", "noopener");
+      }, 6000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (_) {}
+        script.remove();
+        claiming = false;
+        waBtn.disabled = false;
+        waBtn.textContent = "WA Support";
+      }
+
+      window[cbName] = function(res) {
+        cleanup();
+        if (res && res.ok) {
+          const ticket = res.ticket || "";
+          if (ticket) {
+            toast.textContent = "Tiket tercatat di Audit_Log: " + ticket;
+            toast.classList.add("show");
+          }
+          const targetUrl = res.wa_url || buildFallbackWaUrl(ticket);
+          window.open(targetUrl, "_blank", "noopener");
+        } else {
+          window.open(buildFallbackWaUrl(""), "_blank", "noopener");
+        }
+      };
+
+      script.src = GAS_URL + "?action=claim&tk=" + encodeURIComponent(TK) + "&callback=" + cbName;
+      script.onerror = function() {
+        cleanup();
+        window.open(buildFallbackWaUrl(""), "_blank", "noopener");
+      };
+      document.body.appendChild(script);
     }
 
     function loadSessionJsonp() {
-      if (!GAS_URL || GAS_URL.includes("GANTI_DEPLOYMENT_ID")) {
-        applySessionData({ ok: false, error: "MISSING_GAS_URL" });
-        return;
-      }
-      if (!TK) {
-        applySessionData({ ok: false, error: "MISSING_TOKEN" });
+      if (!GAS_URL || !TK) {
+        applySessionData({ ok: false, error: !TK ? "MISSING_TOKEN" : "MISSING_GAS_URL" });
         return;
       }
       const cbName = "auliaCb_" + Date.now();
